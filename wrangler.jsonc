@@ -1,0 +1,24 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "indigo-maenam-site",
+  "main": "worker.ts",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./out",
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    "html_handling": "auto-trailing-slash"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "indigo-maenam-leads",
+      "database_id": "cd3d1a86-500c-4e11-9b4a-df49377f1f04"
+    }
+  ],
+  "vars": {
+    "LEAD_NOTIFICATION_EMAIL": "info@indigomaenam.com",
+    "WHATSAPP_NUMBER": "66822458798",
+    "CRM_WEBHOOK_URL": "https://indigo-maenam-final.vercel.app/api/lead"
+  }
+}

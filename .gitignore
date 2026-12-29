@@ -1,0 +1,49 @@
+# dependencies
+node_modules/
+.pnp
+.pnp.*
+
+# next.js
+.next/
+out/
+build/
+dist/
+
+# bun
+bun.lockb
+*.tsbuildinfo
+
+# env
+.env
+.env.local
+.env.*.local
+
+# database (SQLite local dev)
+db/*.db
+db/*.db-journal
+db/*.db-wal
+db/*.db-shm
+prisma/*.db
+prisma/*.db-journal
+prisma/db/
+
+# logs
+*.log
+dev.log
+server.log
+
+# misc
+.DS_Store
+*.pem
+.idea/
+.vscode/
+*.swp
+
+# extracted originals (build artifacts)
+scripts/_extracted_*
+
+# vercel
+.vercel
+
+# local reference documents
+/*.pdf

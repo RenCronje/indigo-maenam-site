@@ -1,0 +1,613 @@
+/* ==========================================================================
+   Indigo Maenam — Mobile Responsiveness, Sunpath Arc & SPACE RESERVATION
+   Loaded after indigo.css so these rules take precedence.
+
+   TWO guarantees on every screen size:
+   1. The sunrise-to-sunset ARC navigation stays visible at the bottom of the
+      viewport (SVG arc, sun marker, 13 scene nodes, caramel progress fill).
+   2. NOTHING overlaps. The original scene arrows, the sunpath dock, the
+      topbar and the page content each own a RESERVED band of the mobile
+      viewport. Content is padded clear of every fixed control ("space
+      triggers" — see the SpaceGuard runtime in CinematicSite.tsx for the
+      measured, self-healing part of this system).
+   ========================================================================== */
+
+/* ==========================================================================
+   SCENE NAV ARROWS — visible on EVERY screen size, at ALL times.
+   indigo.css hides .nav-arrow below 880px (display:none !important) which
+   left mobile users with no scene navigation except the sunpath dots.
+   These overrides restore the original Prev/Next arrows on phones and
+   tablets with a glass-blurred backdrop. The controller's `is-off` state
+   (first/last scene) is dimmed to 30% instead of fully hidden so the
+   arrows are always visible.
+   ========================================================================== */
+.nav-arrow,
+.nav-arrow.left,
+.nav-arrow.right {
+  display: flex !important; /* counter indigo.css mobile display:none */
+  z-index: 66; /* above the sunpath dock (65) so the interactive arrows
+                  always paint above any dock overflow (e.g. the active
+                  time label of the noon node) */
+}
+.nav-arrow {
+  /* Glass treatment: content ghosts through the button instead of being
+     hard-blocked, matching the site's glass language (topbar, sunpath). */
+  background: rgba(6, 10, 26, 0.62);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+.nav-arrow.is-off {
+  /* Dimmed but ALWAYS visible — never opacity:0 */
+  opacity: 0.3 !important;
+  pointer-events: none;
+}
+
+/* ==========================================================================
+   TOPBAR SITE LINKS — Villas · Journal, next to the Enquire button.
+   Mirrors the blog header menu so the Journal is reachable from the home
+   page. Injected by CinematicSite.tsx into #topbar .right.
+   ========================================================================== */
+.topnav-links {
+  display: flex;
+  align-items: center;
+  gap: clamp(14px, 2vw, 26px);
+}
+.topnav-links a {
+  font-family: var(--font-body);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  white-space: nowrap;
+  transition: color 0.35s var(--ease);
+}
+.topnav-links a:hover {
+  color: var(--caramel);
+}
+@media (max-width: 880px) {
+  .topnav-links {
+    gap: 12px;
+  }
+  .topnav-links a {
+    font-size: 9px;
+    letter-spacing: 0.14em;
+  }
+}
+
+/* --- 1. Hide native scrollbars on ALL browsers (not just WebKit) --- */
+#scroll-container {
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* IE/Edge */
+  touch-action: pan-x pan-y; /* allow both horizontal scene-nav and vertical in-scene scroll */
+}
+#scroll-container::-webkit-scrollbar,
+.slide::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+.slide {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  touch-action: pan-y;
+}
+
+/* --- 2. Ensure sunpath is always on top and never covered --- */
+#sunpath {
+  z-index: 65;
+}
+
+/* --- 3. Desktop enhancement: slightly stronger background gradient & reserved bottom space --- */
+@media (min-width: 881px) {
+  #sunpath {
+    background: linear-gradient(180deg, transparent 0%, rgba(6, 10, 26, 0.7) 55%, rgba(6, 10, 26, 0.9) 100%) !important;
+  }
+  .fold {
+    padding-bottom: 130px !important;
+  }
+}
+
+/* ==========================================================================
+   SCENE 03 — INTERACTIVE SHOWHOUSE FLOORPLAN & ROOM TOUR REFINEMENTS
+   Removes fake 3D video HUD clutter, fixes internal scroll/clipping on
+   .wt-player-bar, and fits all 6 room tabs and 6 room thumbnails cleanly.
+   ========================================================================== */
+#wtPortal,
+#wtHotspot,
+#wtFxCanvas,
+.wt-rec,
+#wtGyroLbl,
+#wtSpeedBtn {
+  display: none !important;
+}
+#wtViewport {
+  cursor: default !important;
+  perspective: none !important;
+  overflow: hidden !important;
+}
+#wtCamRig {
+  inset: 0 !important;
+  transform: none !important;
+}
+#wtPlaneA {
+  transform: none !important;
+  opacity: 1 !important;
+}
+#wtPlaneB {
+  display: none !important;
+}
+.wt-player-bar {
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+  padding: 18px 16px 12px !important;
+  background: linear-gradient(180deg, transparent 0%, rgba(6, 10, 26, 0.88) 38%, rgba(6, 10, 26, 0.96) 100%) !important;
+}
+.wt-zones {
+  flex-wrap: wrap !important;
+  gap: 8px !important;
+}
+.wt-zbtn {
+  padding: 8px 13px !important;
+  font-size: 8.5px !important;
+  letter-spacing: 0.13em !important;
+}
+@media (min-width: 640px) {
+  .wt-strip {
+    grid-template-columns: repeat(6, 1fr) !important;
+  }
+}
+#wtMap .wt-rlbl {
+  font-size: 6.8px !important;
+  letter-spacing: 0.08em !important;
+}
+
+/* --- 4. Navband — backdrop of the mobile arrow band (see the SPACE
+       RESERVATION block below). Hidden on desktop; on mobile it turns the
+       arrow pair's reserved strip into the upper half of one unified
+       bottom navigation bar (arrows above, sunpath arc below), so fold
+       content scrolling beneath it is the standard fixed-bottom-nav
+       pattern instead of an apparent overlap. --- */
+#navband {
+  display: none;
+}
+
+/* ==========================================================================
+   MOBILE SPACE RESERVATION SYSTEM (max-width: 880px)
+   PRESERVE THE ARC — do NOT flatten it into a line of dots.
+   The SVG arc path, the sun marker, the progress fill, and the 13 nodes
+   positioned along the curve all stay visible. The container is taller
+   so the arc curvature is clearly visible on small screens.
+
+   RESERVED BANDS of the mobile viewport (from the bottom up):
+     [0 … --im-dock-h]              sunpath dock (arc navigation)
+     [--im-dock-h … --im-nav-band]  scene arrow pair (Prev | Next)
+     [--im-nav-band … ∞]            content: caption, cue, fold sections
+   Every fixed control lives inside its own band; content is padded clear
+   of all bands, so buttons and information can never cover each other.
+   ========================================================================== */
+@media (max-width: 880px) {
+  :root {
+    --im-dock-h: 84px;   /* sunpath dock height */
+    --im-nav-h: 44px;    /* scene arrow size (44px = minimum touch target) */
+    --im-nav-gap: 14px;  /* gap between dock top and arrow band — clears the
+                            active time label that floats above the arc peak */
+    --im-nav-band: 142px; /* total reserved height: dock + gap + arrows */
+  }
+
+  /* --- Scene arrows: centered pair inside the reserved band, directly
+         under the sunrise-sunset arc. Mid-screen edge placement is kept
+         for desktop only — on mobile the fold content scrolls through
+         the middle of the viewport, so the arrows live in their own
+         reserved band where nothing else is ever rendered. --- */
+  .nav-arrow {
+    top: auto !important;
+    bottom: calc(var(--im-dock-h) + var(--im-nav-gap)) !important;
+    left: 50% !important;
+    right: auto !important;
+    width: var(--im-nav-h) !important;
+    height: var(--im-nav-h) !important;
+    transform: translate(0, 0) !important;
+  }
+  .nav-arrow.left {
+    left: 50% !important;
+    right: auto !important;
+    /* right edge of the left button rests 7px left of centre */
+    transform: translate(calc(-100% - 7px), 0) !important;
+  }
+  .nav-arrow.right {
+    left: 50% !important;
+    right: auto !important;
+    /* left edge of the right button rests 7px right of centre */
+    transform: translate(7px, 0) !important;
+  }
+  .nav-arrow svg {
+    width: 20px !important;
+    height: 20px !important;
+  }
+
+  /* --- Navband: dark glass backdrop spanning the arrow strip, fusing it
+         with the dock below into a single bottom navigation surface.
+         Soft top fade, solid behind the buttons; the dock's caramel
+         border-top divides the two rows. --- */
+  #navband {
+    display: block;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: var(--im-dock-h);
+    height: calc(var(--im-nav-gap) + var(--im-nav-h));
+    background: linear-gradient(180deg, rgba(6, 10, 26, 0.86) 0%, rgba(6, 10, 26, 0.98) 24%, rgba(6, 10, 26, 0.98) 100%);
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+    z-index: 59; /* behind topbar (60), dock (65) and arrows (66) */
+    pointer-events: none;
+  }
+
+  /* --- Sunpath container: taller for arc curvature, solid background --- */
+  #sunpath {
+    height: var(--im-dock-h) !important;
+    bottom: 0 !important;
+    padding: 0 !important;
+    background: rgba(6, 10, 26, 0.98) !important;
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+    border-top: 1px solid rgba(227, 175, 101, 0.22);
+    display: block !important;
+    align-items: initial !important;
+    justify-content: initial !important;
+    pointer-events: none;
+  }
+
+  /* --- SHOW the SVG arc (override original display:none) --- */
+  #sunpath svg {
+    display: block !important;
+    position: absolute !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    overflow: visible !important;
+  }
+
+  /* Arc track (the faint full-day curve) */
+  #sunpath .track {
+    stroke: rgba(246, 239, 226, 0.22) !important;
+    stroke-width: 1.5 !important;
+  }
+
+  /* Arc progress fill (caramel — fills as you advance through the day) */
+  #sunpath .prog {
+    stroke: #e3af65 !important;
+    stroke-width: 2.2 !important;
+    filter: drop-shadow(0 0 5px rgba(227, 175, 101, 0.6));
+  }
+
+  /* --- SHOW the sun marker traveling along the arc --- */
+  #sunpath .sun {
+    display: block !important;
+    width: 12px !important;
+    height: 12px !important;
+  }
+
+  /* --- Nodes container: absolute (NOT flexbox) so nodes sit ON the arc --- */
+  #sunpath .nodes {
+    display: block !important;
+    position: absolute !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+  }
+
+  /* --- Nodes: absolutely positioned along the arc curve --- */
+  #sunpath .node {
+    position: absolute !important;
+    transform: translate(-50%, -50%) !important;
+    width: 32px !important;
+    height: 32px !important;
+    padding: 0 !important;
+    flex: none !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    pointer-events: auto;
+  }
+
+  /* --- Dots on the arc --- */
+  #sunpath .node .d {
+    width: 5px !important;
+    height: 5px !important;
+    border-radius: 50% !important;
+    background: rgba(246, 239, 226, 0.4) !important;
+    box-shadow: none !important;
+    transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1) !important;
+  }
+
+  /* Active dot: larger, caramel, with glow */
+  #sunpath .node.on .d {
+    width: 11px !important;
+    height: 11px !important;
+    background: #e3af65 !important;
+    box-shadow: 0 0 12px #e3af65, 0 0 4px #e3af65 !important;
+  }
+
+  /* --- Time labels: hide all, show ONLY the active node's label --- */
+  #sunpath .node .lb {
+    display: none !important;
+  }
+  #sunpath .node.on .lb {
+    display: block !important;
+    position: absolute !important;
+    bottom: calc(100% + 2px) !important;
+    left: 50% !important;
+    transform: translateX(-50%) !important;
+    font-size: 10px !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.18em !important;
+    color: #e3af65 !important;
+    font-variant-numeric: tabular-nums !important;
+    text-transform: uppercase !important;
+    white-space: nowrap !important;
+    opacity: 1 !important;
+    pointer-events: none !important;
+    text-shadow: 0 0 8px rgba(227, 175, 101, 0.45);
+  }
+
+  /* Hide the terminator marker (the sun marker already shows position) */
+  #sunpath .term {
+    display: none !important;
+  }
+
+  /* --- SPACE TRIGGER: hero caption is lifted clear of the arrow band --- */
+  .cap {
+    bottom: calc(var(--im-nav-band) + 12px) !important; /* band top + breathing room */
+  }
+
+  /* --- SPACE TRIGGER: scroll cue is hidden by default on mobile. The
+         SpaceGuard runtime re-shows it ABOVE the caption when (and only
+         when) there is measured room, so it can never sit on a CTA
+         button. (No !important — the guard sets inline styles.) --- */
+  .cue {
+    display: none;
+  }
+
+  /* --- SPACE TRIGGER: fold content clears BOTH the topbar above and the
+         dock + arrow band below. Top padding = topbar height + margin;
+         bottom padding = full reserved band + margin. --- */
+  .fold {
+    padding-top: calc(var(--hdr) + 14px) !important;
+    padding-bottom: calc(var(--im-nav-band) + 16px) !important;
+  }
+
+  /* --- Top progress bar stays on top --- */
+  #progress {
+    z-index: 70;
+  }
+}
+
+/* Tablet (601-880px) — taller dock, same reserved-band maths */
+@media (min-width: 601px) and (max-width: 880px) {
+  :root {
+    --im-dock-h: 90px;
+    --im-nav-gap: 16px;
+    --im-nav-band: 150px;
+  }
+  #sunpath .node {
+    width: 36px !important;
+    height: 36px !important;
+  }
+  #sunpath .node .d {
+    width: 6px !important;
+    height: 6px !important;
+  }
+  #sunpath .node.on .d {
+    width: 12px !important;
+    height: 12px !important;
+  }
+}
+
+/* Very small phones — slightly shorter dock, smaller arrows */
+@media (max-width: 380px) {
+  :root {
+    --im-dock-h: 74px;
+    --im-nav-h: 40px;
+    --im-nav-gap: 14px;
+    --im-nav-band: 128px;
+  }
+  .nav-arrow svg {
+    width: 18px !important;
+    height: 18px !important;
+  }
+  #sunpath .node {
+    width: 28px !important;
+    height: 28px !important;
+  }
+  #sunpath .node .d {
+    width: 4px !important;
+    height: 4px !important;
+  }
+  #sunpath .node.on .d {
+    width: 9px !important;
+    height: 9px !important;
+  }
+  #sunpath .node.on .lb {
+    font-size: 9px !important;
+  }
+}
+
+/* Landscape phones (short height) — compact dock + arrows */
+@media (max-height: 500px) and (orientation: landscape) {
+  :root {
+    --im-dock-h: 56px;
+    --im-nav-h: 38px;
+    --im-nav-gap: 14px;
+    --im-nav-band: 108px;
+  }
+  .nav-arrow svg {
+    width: 17px !important;
+    height: 17px !important;
+  }
+  #sunpath .node {
+    width: 24px !important;
+    height: 24px !important;
+  }
+  #sunpath .node.on .lb {
+    font-size: 9px !important;
+  }
+  .cue {
+    display: none !important;
+  }
+  .cap {
+    padding: 10px 14px !important;
+  }
+  .display {
+    font-size: clamp(20px, 4vw, 30px) !important;
+  }
+}
+
+/* ==========================================================================
+   TOPBAR WIDTH TIERS — keep logo + Villas · Journal + Enquire on ONE line.
+   Space is measured; at narrow widths everything steps down together so no
+   control is ever clipped off the edge of the screen.
+   ========================================================================== */
+@media (max-width: 480px) {
+  #topbar .logo img {
+    height: 24px;
+    max-width: 92px;
+  }
+  #topbar .right {
+    gap: 10px;
+  }
+  .topnav-links {
+    gap: 10px;
+  }
+  .topnav-links a {
+    font-size: 8.5px;
+    letter-spacing: 0.12em;
+  }
+  .enq {
+    padding: 6px 11px;
+    font-size: 7.5px;
+    letter-spacing: 0.12em;
+  }
+}
+@media (max-width: 360px) {
+  #topbar .logo img {
+    height: 21px;
+    max-width: 78px;
+  }
+  #topbar .right {
+    gap: 8px;
+  }
+  .topnav-links {
+    gap: 8px;
+  }
+  .topnav-links a {
+    font-size: 8px;
+    letter-spacing: 0.1em;
+  }
+  .enq {
+    padding: 5px 9px;
+    font-size: 7px;
+    letter-spacing: 0.1em;
+  }
+}
+
+/* SPACE TRIGGER (runtime): #topbar.im-topbar-compact is applied by the
+   SpaceGuard when it MEASURES horizontal overflow (e.g. Android font
+   boosting) even on widths the static tiers above don't cover. */
+#topbar.im-topbar-compact .logo img {
+  height: 22px;
+  max-width: 76px;
+}
+#topbar.im-topbar-compact .right {
+  gap: 8px;
+}
+#topbar.im-topbar-compact .topnav-links {
+  gap: 7px;
+}
+#topbar.im-topbar-compact .topnav-links a {
+  font-size: 7.5px;
+  letter-spacing: 0.08em;
+}
+#topbar.im-topbar-compact .enq {
+  padding: 5px 8px;
+  font-size: 7px;
+  letter-spacing: 0.08em;
+}
+
+/* SPACE TRIGGER (runtime): .cap.im-cap-compact is applied by the SpaceGuard
+   when the MEASURED caption (after font boosting / text zoom) would crowd
+   the scene slate or intrude into the arrow band. It steps the caption
+   typography down so every line and button stays fully visible. */
+.cap.im-cap-compact {
+  padding: 10px 12px !important;
+}
+.cap.im-cap-compact .kick {
+  margin-bottom: 4px !important;
+  font-size: 8px !important;
+}
+.cap.im-cap-compact .display {
+  font-size: clamp(19px, 5vw, 26px) !important;
+  line-height: 1.12 !important;
+}
+.cap.im-cap-compact .lead {
+  font-size: 11px !important;
+  line-height: 1.45 !important;
+  margin-top: 5px !important;
+}
+.cap.im-cap-compact .cta-row {
+  margin-top: 8px !important;
+  gap: 6px !important;
+}
+.cap.im-cap-compact .cta-row .btn {
+  padding: 8px 12px !important;
+  font-size: 8px !important;
+}
+
+/* ==========================================================================
+   Individual Plot Floor Plans & Project Site Layout
+   ========================================================================== */
+.vc-plan-wrap {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  background: #ffffff;
+  border-radius: 10px;
+  padding: 6px;
+  overflow: hidden;
+  border: 1px solid rgba(227, 175, 101, 0.28);
+  margin: 4px 0 2px;
+}
+.vc-plan {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.vcard:hover .vc-plan {
+  transform: scale(1.04);
+}
+.dplan .fp,
+#s7 .frame .fp {
+  background: #ffffff;
+  border-radius: 6px;
+}
+
+/* ==========================================================================
+   SCENE 13 — 6-Step HNWI Lead Form Portal Container
+   ========================================================================== */
+#im-hnwi-form-mount {
+  width: 100%;
+  max-width: 680px;
+  margin: 28px auto 36px;
+  text-align: left;
+}
+@media (max-width: 640px) {
+  #im-hnwi-form-mount {
+    margin: 20px auto 28px;
+  }
+}
